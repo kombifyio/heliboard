@@ -48,7 +48,14 @@ public final class ViewLayoutUtils {
         final WindowManager.LayoutParams params = window.getAttributes();
         if (params != null && params.height != layoutHeight) {
             params.height = layoutHeight;
-            window.setAttributes(params);
+            try {
+                window.setAttributes(params);
+            } catch (final IllegalArgumentException e) {
+                // A configuration change can reach the service while its window is taken off the screen, and the
+                // window manager then refuses the update ("not attached to window manager"). The window keeps
+                // the attributes and applies them when it is shown again.
+                Log.w("ViewLayoutUtils", "input window is not attached, height is applied when it is shown", e);
+            }
         }
     }
 
